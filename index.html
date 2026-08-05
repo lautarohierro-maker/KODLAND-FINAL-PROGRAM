@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acción por el Clima - Guía Completa</title>
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --accent: #0288d1;
+      --bg: #f4f6f8;
+      --text: #333;
+      --card-bg: #ffffff;
+      --warning: #d32f2f;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Estilo del texto del autor en la parte superior */
+    .author-tag {
+      background-color: rgba(255, 255, 255, 0.2);
+      display: inline-block;
+      padding: 0.3rem 1rem;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    header {
+      background: linear-gradient(135deg, #1b5e20, #0288d1);
+      color: white;
+      text-align: center;
+      padding: 2.5rem 1rem 3.5rem 1rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.5rem 0;
+      font-size: 2.8rem;
+    }
+
+    header p {
+      font-size: 1.2rem;
+      opacity: 0.9;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    section {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    h2 {
+      color: var(--primary);
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 0.5rem;
+      font-size: 1.8rem;
+    }
+
+    .selector-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-top: 1rem;
+    }
+
+    @media (min-width: 600px) {
+      .selector-container {
+        flex-direction: row;
+      }
+    }
+
+    select, button {
+      padding: 0.8rem;
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+
+    select {
+      flex: 1;
+      border: 1px solid #ccc;
+      background-color: white;
+      cursor: pointer;
+    }
+
+    select:disabled {
+      background-color: #eee;
+      cursor: not-allowed;
+    }
+
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: #1b5e20;
+    }
+
+    .weather-result {
+      margin-top: 1.5rem;
+      padding: 1rem 1.5rem;
+      background: #e8f5e9;
+      border-left: 5px solid var(--primary);
+      border-radius: 6px;
+      display: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .card {
+      background: var(--bg);
+      padding: 1.5rem;
+      border-radius: 8px;
+      border-top: 4px solid var(--primary);
+    }
+
+    .card.alert {
+      border-top-color: var(--warning);
+    }
+
+    .stats-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+
+    .stat-box {
+      background: #e3f2fd;
+      padding: 1.5rem;
+      border-radius: 8px;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    ul {
+      padding-left: 1.2rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <!-- Firma en la parte superior -->
+    <div class="author-tag">Creado por Lautaro Hierro</div>
+    
+    <h1>Climweb</h1>
+    <p>El clima del planeta en un solo lugar.</p>
+  </header>
+
+  <main>
+
+    <!-- Consulta Climática -->
+    <section>
+      <h2>Consultar Clima en Tiempo Real</h2>
+      <p>Selecciona un país y una ciudad para verificar sus condiciones actuales:</p>
+      
+      <div class="selector-container">
+        <select id="countrySelect" onchange="onCountryChange()">
+          <option value="">-- Selecciona un País --</option>
+          <option value="UY">Uruguay</option>
+          <option value="AR">Argentina</option>
+          <option value="ES">España</option>
+          <option value="MX">México</option>
+          <option value="CL">Chile</option>
+          <option value="CO">Colombia</option>
+          <option value="PE">Perú</option>
+        </select>
+
+        <select id="citySelect" disabled>
+          <option value="">-- Primero elige un país --</option>
+        </select>
+
+        <button onclick="getWeather()">Buscar Clima</button>
+      </div>
+
+      <div id="weatherResult" class="weather-result"></div>
+    </section>
+
+    <!-- Datos Impactantes -->
+    <section>
+      <h2>El Estado del Planeta en Cifras</h2>
+      <div class="stats-container">
+        <div class="stat-box">
+          <div class="stat-number">+1.1 °C</div>
+          <div>Aumento promedio de temperatura desde la era preindustrial</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number">420+ ppm</div>
+          <div>Concentración actual de CO₂ en la atmósfera (récord histórico)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number">3.4 mm</div>
+          <div>Aumento anual del nivel del mar a nivel global</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Explicación Profunda -->
+    <section>
+      <h2>¿Qué está sucediendo?</h2>
+      <p>
+        El cambio climático no se limita únicamente al aumento global de temperaturas. Es un fenómeno complejo provocado por la alteración de la atmósfera debido al <strong>efecto invernadero intensificado</strong> por actividades humanas.
+      </p>
+
+      <div class="grid">
+        <div class="card alert">
+          <h3>Principales Causas</h3>
+          <ul>
+            <li><strong>Combustibles fósiles:</strong> La quema de carbón, petróleo y gas para energía y transporte produce enormes emisiones de CO₂.</li>
+            <li><strong>Deforestación:</strong> La tala masiva reduce la capacidad natural del planeta para absorber el carbono atmosférico.</li>
+            <li><strong>Agricultura e industria:</strong> Procesos como la ganadería intensiva liberan gas metano (CH₄), que es sumamente potente atrapando calor.</li>
+          </ul>
+        </div>
+
+        <div class="card alert">
+          <h3>Consecuencias Globales</h3>
+          <ul>
+            <li><strong>Fenómenos extremos:</strong> Sequías más severas, olas de calor inéditas e inundaciones destructivas.</li>
+            <li><strong>Pérdida de biodiversidad:</strong> Acidificación de los océanos y destrucción de hábitats de miles de especies.</li>
+            <li><strong>Efectos socioeconómicos:</strong> Amenaza a la seguridad alimentaria, escasez de agua potable y migración climática.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Soluciones e Impacto Individual -->
+    <section>
+      <h2>¿Cómo Podemos Combatirlo?</h2>
+      <p>La solución requiere un esfuerzo conjunto entre decisiones gubernamentales, tecnológicas e individuales.</p>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Soluciones a Gran Escala</h3>
+          <ul>
+            <li>Transición hacia energías renovables (solar, eólica, hidroeléctrica).</li>
+            <li>Reforestación y protección de bosques tropicales.</li>
+            <li>Inversión en transporte público eléctrico y sostenible.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Acciones Cotidianas</h3>
+          <ul>
+            <li><strong>Eficiencia energética:</strong> Reducir el consumo eléctrico en casa.</li>
+            <li><strong>Consumo responsable:</strong> Reducir desperdicios y elegir productos locales.</li>
+            <li><strong>Movilidad activa:</strong> Optar por caminatas, bicicleta o transporte público siempre que sea posible.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const citiesData = {
+      UY: [
+        { name: 'Montevideo', lat: -34.9011, lon: -56.1645 },
+        { name: 'Punta del Este', lat: -34.9622, lon: -54.9458 },
+        { name: 'Salto', lat: -31.3833, lon: -57.9667 }
+      ],
+      AR: [
+        { name: 'Buenos Aires', lat: -34.6037, lon: -58.3816 },
+        { name: 'Córdoba', lat: -31.4135, lon: -64.1811 },
+        { name: 'Mendoza', lat: -32.8908, lon: -68.8272 }
+      ],
+      ES: [
+        { name: 'Madrid', lat: 40.4168, lon: -3.7038 },
+        { name: 'Barcelona', lat: 41.3851, lon: 2.1734 },
+        { name: 'Sevilla', lat: 37.3891, lon: -5.9845 }
+      ],
+      MX: [
+        { name: 'Ciudad de México', lat: 19.4326, lon: -99.1332 },
+        { name: 'Guadalajara', lat: 20.6597, lon: -103.3496 },
+        { name: 'Monterrey', lat: 25.6866, lon: -100.3161 }
+      ],
+      CL: [
+        { name: 'Santiago', lat: -33.4489, lon: -70.6693 },
+        { name: 'Valparaíso', lat: -33.0472, lon: -71.6127 }
+      ],
+      CO: [
+        { name: 'Bogotá', lat: 4.7110, lon: -74.0721 },
+        { name: 'Medellín', lat: 6.2442, lon: -75.5812 }
+      ],
+      PE: [
+        { name: 'Lima', lat: -12.0464, lon: -77.0428 },
+        { name: 'Cusco', lat: -13.5319, lon: -71.9675 }
+      ]
+    };
+
+    function onCountryChange() {
+      const countrySelect = document.getElementById('countrySelect');
+      const citySelect = document.getElementById('citySelect');
+      const selectedCountry = countrySelect.value;
+
+      citySelect.innerHTML = '';
+
+      if (!selectedCountry || !citiesData[selectedCountry]) {
+        citySelect.disabled = true;
+        citySelect.innerHTML = '<option value="">-- Primero elige un país --</option>';
+        return;
+      }
+
+      citySelect.disabled = false;
+      citySelect.innerHTML = '<option value="">-- Selecciona una Ciudad --</option>';
+
+      citiesData[selectedCountry].forEach((city, index) => {
+        const option = document.createElement('option');
+        option.value = index;
+        option.textContent = city.name;
+        citySelect.appendChild(option);
+      });
+    }
+
+    async function getWeather() {
+      const countrySelect = document.getElementById('countrySelect');
+      const citySelect = document.getElementById('citySelect');
+      const resultDiv = document.getElementById('weatherResult');
+
+      const countryCode = countrySelect.value;
+      const cityIndex = citySelect.value;
+
+      if (!countryCode || cityIndex === "") {
+        alert('Por favor selecciona un país y una ciudad.');
+        return;
+      }
+
+      const cityData = citiesData[countryCode][cityIndex];
+
+      resultDiv.style.display = 'block';
+      resultDiv.innerHTML = '<p>Cargando datos del clima...</p>';
+
+      try {
+        const response = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${cityData.lat}&longitude=${cityData.lon}&current_weather=true`
+        );
+        const data = await response.json();
+        const { temperature, windspeed } = data.current_weather;
+
+        resultDiv.innerHTML = `
+          <h3>Clima actual en ${cityData.name}</h3>
+          <p><strong>Temperatura:</strong> ${temperature} °C</p>
+          <p><strong>Viento:</strong> ${windspeed} km/h</p>
+        `;
+      } catch (error) {
+        resultDiv.innerHTML = '<p>Error al obtener los datos. Inténtalo de nuevo.</p>';
+      }
+    }
+  </script>
+</body>
+</html>
